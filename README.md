@@ -2,6 +2,24 @@
 
 Repository for DevOps with Kubernetes (University of Helsinki) exercise submissions.
 
+## Exercise namespace
+
+Create the shared `exercises` namespace before applying the exercise manifests:
+
+```bash
+kubectl create namespace exercises
+kubectl apply -f log_output/manifests
+kubectl apply -f pingpong/manifests
+```
+
+The Log output and Ping-pong resources belong to the `exercises` namespace.
+Future exercise applications should use this namespace as well, while the
+project uses its own separate namespace. To inspect the applications:
+
+```bash
+kubectl get all,ingress -n exercises
+```
+
 ## Release tagging rule
 
 After each exercise, create a GitHub Release whose tag is exactly the exercise number.
