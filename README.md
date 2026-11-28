@@ -20,6 +20,18 @@ project uses its own separate namespace. To inspect the applications:
 kubectl get all,ingress -n exercises
 ```
 
+## Project namespace
+
+Create the separate `project` namespace for the Todo application:
+
+```bash
+kubectl create namespace project
+```
+
+All project Deployments, Services, Ingresses, and PersistentVolumeClaims use
+the `project` namespace. The PersistentVolume is cluster-scoped, so it cannot
+be assigned to a namespace.
+
 ## Release tagging rule
 
 After each exercise, create a GitHub Release whose tag is exactly the exercise number.
@@ -41,6 +53,7 @@ Exercise tag:
 - [2.1](https://github.com/quietmid/KubernetesSubmissions/tree/2.1)
 - [2.2](https://github.com/quietmid/KubernetesSubmissions/tree/2.2)
 - [2.3](https://github.com/quietmid/KubernetesSubmissions/tree/2.3)
+- [2.3](https://github.com/quietmid/KubernetesSubmissions/tree/2.4)
 
 
 
