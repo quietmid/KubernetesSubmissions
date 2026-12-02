@@ -1,7 +1,11 @@
 import { createServer } from "node:http";
 
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT);
 const randomId = process.env.RANDOM_ID;
+
+if (!Number.isInteger(port) || port <= 0) {
+	throw new Error("PORT must be a positive integer");
+}
 
 if (!randomId) {
 	throw new Error("RANDOM_ID must be set");

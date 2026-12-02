@@ -15,10 +15,14 @@ spec:
     spec:
       containers:
       - name: todo-backend
-        image: quietmid/todo-backend:0.1.0
+        image: quietmid/todo-backend:0.1.1
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
         env:
         - name: PORT
           value: "3000"
+        - name: MAX_TODO_LENGTH
+          value: "140"
+        - name: MAX_BODY_BYTES
+          value: "10240"

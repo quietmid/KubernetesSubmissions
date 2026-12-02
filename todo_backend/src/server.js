@@ -1,10 +1,20 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 
-const port = Number(process.env.PORT) || 3000;
-const maxTodoLength = 140;
-const maxBodyBytes = 10 * 1024;
+const port = Number(process.env.PORT);
+const maxTodoLength = Number(process.env.MAX_TODO_LENGTH);
+const maxBodyBytes = Number(process.env.MAX_BODY_BYTES);
 const todos = [];
+
+if (!Number.isInteger(port) || port <= 0) {
+	throw new Error("PORT must be a positive integer");
+}
+if (!Number.isInteger(maxTodoLength) || maxTodoLength <= 0) {
+	throw new Error("MAX_TODO_LENGTH must be a positive integer");
+}
+if (!Number.isInteger(maxBodyBytes) || maxBodyBytes <= 0) {
+	throw new Error("MAX_BODY_BYTES must be a positive integer");
+}
 
 function sendJson(response, status, body) {
 	response.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });

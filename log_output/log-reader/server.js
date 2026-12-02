@@ -1,14 +1,17 @@
 const { createServer } = require("node:http");
 const { readFile } = require("node:fs/promises");
 
-const port = Number(process.env.PORT) || 3000;
-const logFile = process.env.LOG_FILE || "/var/log/log-generator/output.log";
-const pingsUrl = process.env.PINGS_URL || "http://ping-pong:8081/pings";
-const informationFile = process.env.INFORMATION_FILE || "/config/information.txt";
+const port = Number(process.env.PORT);
+const logFile = process.env.LOG_FILE;
+const pingsUrl = process.env.PINGS_URL;
+const informationFile = process.env.INFORMATION_FILE;
 const message = process.env.MESSAGE;
 
-if (message === undefined) {
-	throw new Error("MESSAGE must be set");
+if (!Number.isInteger(port) || port <= 0) {
+	throw new Error("PORT must be a positive integer");
+}
+if (!logFile || !pingsUrl || !informationFile || message === undefined) {
+	throw new Error("LOG_FILE, PINGS_URL, INFORMATION_FILE, and MESSAGE must be set");
 }
 
 const server = createServer(async (request, response) => {
@@ -21,7 +24,7 @@ const server = createServer(async (request, response) => {
 		return;
 	}
 
-	const path = new URL(request.url ?? "/", "http://localhost").pathname;
+	const path = request.url?.split("?")[0] || "/";
 	if (path !== "/" && path !== "/log-output") {
 		response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
 		response.end("Not Found\n");

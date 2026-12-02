@@ -24,16 +24,20 @@ spec:
             path: information.txt
       containers:
       - name: log-generator
-        image: quietmid/log-generator:0.1.1
+        image: quietmid/log-generator:0.1.2
         env:
         - name: LOG_FILE
           value: /var/log/log-generator/output.log
+        - name: LOG_INTERVAL_SECONDS
+          value: "5"
         volumeMounts:
         - name: log-file
           mountPath: /var/log/log-generator
       - name: log-reader
-        image: quietmid/log-reader:0.1.4
+        image: quietmid/log-reader:0.1.5
         env:
+        - name: PORT
+          value: "3000"
         - name: LOG_FILE
           value: /var/log/log-generator/output.log
         - name: PINGS_URL

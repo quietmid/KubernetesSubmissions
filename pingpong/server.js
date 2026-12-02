@@ -1,7 +1,11 @@
 const { createServer } = require("node:http");
 
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT);
 let count = 0;
+
+if (!Number.isInteger(port) || port <= 0) {
+	throw new Error("PORT must be a positive integer");
+}
 
 const server = createServer((request, response) => {
 	if (request.method === "GET" && request.url === "/pingpong") {
