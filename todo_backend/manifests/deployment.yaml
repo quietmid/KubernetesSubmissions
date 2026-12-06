@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: todo-backend
-        image: quietmid/todo-backend:0.1.1
+        image: quietmid/todo-backend:0.1.2
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
@@ -26,3 +26,8 @@ spec:
           value: "140"
         - name: MAX_BODY_BYTES
           value: "10240"
+        envFrom:
+        - configMapRef:
+            name: todo-database-config
+        - secretRef:
+            name: todo-database-secret

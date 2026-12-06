@@ -1,10 +1,11 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
+import pg from "pg";
 
 const port = Number(process.env.PORT);
 const maxTodoLength = Number(process.env.MAX_TODO_LENGTH);
 const maxBodyBytes = Number(process.env.MAX_BODY_BYTES);
-const todos = [];
+const pool = new pg.Pool();
 
 if (!Number.isInteger(port) || port <= 0) {
 	throw new Error("PORT must be a positive integer");
@@ -39,6 +40,14 @@ async function readJsonBody(request) {
 	}
 }
 
+await pool.query(`
+	CREATE TABLE IF NOT EXISTS todos (
+		id uuid PRIMARY KEY,
+		text varchar NOT NULL,
+		created_at timestamptz NOT NULL DEFAULT now()
+	)
+`);
+
 const server = http.createServer(async (request, response) => {
 	const path = request.url?.split("?")[0];
 
@@ -48,7 +57,13 @@ const server = http.createServer(async (request, response) => {
 	}
 
 	if (request.method === "GET") {
-		sendJson(response, 200, todos);
+		try {
+			const result = await pool.query("SELECT id, text FROM todos ORDER BY created_at");
+			sendJson(response, 200, result.rows);
+		} catch (error) {
+			console.error("Failed to load todos:", error);
+			sendJson(response, 500, { error: "Failed to load todos" });
+		}
 		return;
 	}
 
@@ -62,7 +77,7 @@ const server = http.createServer(async (request, response) => {
 			}
 
 			const todo = { id: randomUUID(), text };
-			todos.push(todo);
+			await pool.query("INSERT INTO todos (id, text) VALUES ($1, $2)", [todo.id, todo.text]);
 			sendJson(response, 201, todo);
 		} catch (error) {
 			sendJson(response, error.status || 500, { error: error.message });
