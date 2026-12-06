@@ -15,10 +15,20 @@ spec:
     spec:
       containers:
       - name: ping-pong
-        image: quietmid/ping-pong:0.1.3
+        image: quietmid/ping-pong:0.1.4
         env:
         - name: PORT
           value: "3000"
+        - name: PGHOST
+          value: postgres
+        - name: PGPORT
+          value: "5432"
+        - name: PGDATABASE
+          value: pingpong
+        - name: PGUSER
+          value: pingpong
+        - name: PGPASSWORD
+          value: pingpong
         ports:
         - name: http
           containerPort: 3000
