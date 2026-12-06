@@ -43,10 +43,23 @@ async function readJsonBody(request) {
 await pool.query(`
 	CREATE TABLE IF NOT EXISTS todos (
 		id uuid PRIMARY KEY,
-		text varchar NOT NULL,
+		text varchar(140) NOT NULL,
 		created_at timestamptz NOT NULL DEFAULT now()
 	)
 `);
+
+function logTodoRequest(status, text, reason) {
+	console.log(
+		JSON.stringify({
+			level: status === 201 ? "info" : "warn",
+			event: "todo_request",
+			status,
+			todo: text,
+			length: text.length,
+			...(reason ? { reason } : {}),
+		}),
+	);
+}
 
 const server = http.createServer(async (request, response) => {
 	const path = request.url?.split("?")[0];
@@ -72,14 +85,24 @@ const server = http.createServer(async (request, response) => {
 			const body = await readJsonBody(request);
 			const text = typeof body?.todo === "string" ? body.todo.trim() : "";
 			if (text.length === 0 || text.length > maxTodoLength) {
+				logTodoRequest(400, text, `"todo" must be 1-${maxTodoLength} characters`);
 				sendJson(response, 400, { error: `"todo" must be 1-${maxTodoLength} characters` });
 				return;
 			}
 
 			const todo = { id: randomUUID(), text };
 			await pool.query("INSERT INTO todos (id, text) VALUES ($1, $2)", [todo.id, todo.text]);
+			logTodoRequest(201, text);
 			sendJson(response, 201, todo);
 		} catch (error) {
+			console.warn(
+				JSON.stringify({
+					level: "warn",
+					event: "todo_request",
+					status: error.status || 500,
+					reason: error.message,
+				}),
+			);
 			sendJson(response, error.status || 500, { error: error.message });
 		}
 		return;
