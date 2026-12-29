@@ -24,6 +24,8 @@ spec:
           value: pingpong
         - name: POSTGRES_PASSWORD
           value: pingpong
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
         ports:
         - name: postgres
           containerPort: 5432
