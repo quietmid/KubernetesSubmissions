@@ -18,6 +18,12 @@ async function initializeDatabase() {
 
 const server = createServer(async (request, response) => {
 	try {
+		if (request.method === "GET" && request.url === "/") {
+			response.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+			response.end("OK\n");
+			return;
+		}
+
 		if (request.method === "GET" && request.url === "/pingpong") {
 			const result = await pool.query(`
 				UPDATE ping_pong_counter

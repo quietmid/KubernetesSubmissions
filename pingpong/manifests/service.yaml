@@ -3,8 +3,10 @@ kind: Service
 metadata:
   name: ping-pong
   namespace: exercises
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: ping-pong
   ports:

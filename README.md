@@ -20,6 +20,18 @@ project uses its own separate namespace. To inspect the applications:
 kubectl get all,ingress -n exercises
 ```
 
+On GKE, the shared Ingress in `pingpong/manifests/ingress.yaml` routes `/` to
+Log output and `/pingpong` to Ping-pong. Both Services use container-native
+load balancing, and Ping-pong answers `GET /` for the Ingress health check
+without incrementing its counter. To publish images for amd64 GKE nodes before
+applying the manifests, run from the repository root:
+
+```bash
+docker buildx build --platform linux/amd64 -t quietmid/ping-pong:0.1.6 --push ./pingpong
+docker buildx build --platform linux/amd64 -t quietmid/log-generator:0.1.3 --push ./log_output/log-generator
+docker buildx build --platform linux/amd64 -t quietmid/log-reader:0.1.6 --push ./log_output/log-reader
+```
+
 ## Project namespace
 
 Create the separate `project` namespace for the Todo application:
@@ -60,6 +72,7 @@ Exercise tag:
 - [2.8](https://github.com/quietmid/KubernetesSubmissions/tree/2.8)
 - [2.9](https://github.com/quietmid/KubernetesSubmissions/tree/2.9)
 - [2.10](https://github.com/quietmid/KubernetesSubmissions/tree/2.10)
+- [3.1](https://github.com/quietmid/KubernetesSubmissions/tree/3.1)
 
 
 

@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: ping-pong
-        image: quietmid/ping-pong:0.1.5
+        image: quietmid/ping-pong:0.1.6
         env:
         - name: PORT
           value: "3000"
